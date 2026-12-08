@@ -1,0 +1,28 @@
+<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Tela 1</title><style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,Helvetica,sans-serif;background:#F4F6F8;color:#1A1A1A;font-size:18px;line-height:1.35}
+.app{width:390px;min-height:844px;background:#FFFFFF;margin:0 auto;display:flex;flex-direction:column}
+header{background:#0B3C6F;color:#FFFFFF;padding:18px 20px}
+header h1{margin:0;font-size:22px}
+header p{margin:4px 0 0;font-size:15px}
+main{padding:20px;flex:1}
+label{display:block;font-weight:bold;margin:16px 0 6px}
+input,select{width:100%;min-height:48px;font-size:18px;padding:8px 12px;border:2px solid #4A4A4A;border-radius:8px;background:#FFFFFF;color:#1A1A1A}
+.help{font-size:15px;color:#3A3A3A;margin-top:6px}
+.btn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:56px;font-size:20px;font-weight:bold;border-radius:10px;border:2px solid #0B3C6F;margin-top:16px;cursor:pointer}
+.primary{background:#0B3C6F;color:#FFFFFF}
+.secondary{background:#FFFFFF;color:#0B3C6F}
+.link{display:flex;align-items:center;justify-content:center;min-height:48px;font-size:18px;color:#0B3C6F;text-decoration:underline;margin-top:12px}
+footer{border-top:2px solid #D0D0D0;padding:8px 20px 16px}
+h2{margin:0 0 4px;font-size:22px}
+</style></head><body><div class="app">
+<header><h1>Estoque de Antiguidades</h1><p>Busca e controle de peças</p></header>
+<main>
+<h2>Buscar peça</h2>
+<label for="q">Código ou descrição da peça</label>
+<input id="q" value="AN-0142">
+<div class="help">Digite o código ou parte do nome. Exemplo: AN-0142 ou relógio de parede.</div>
+<button class="btn primary"><svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6" stroke="#fff" stroke-width="3" fill="none"/><path d="M15 15l6 6" stroke="#fff" stroke-width="3"/></svg> Buscar</button>
+<button class="btn secondary"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16M4 12h16" stroke="#0B3C6F" stroke-width="3"/></svg> Cadastrar peça</button>
+</main>
+<footer><a class="link" href="#">Sair</a></footer></div></body></html>
