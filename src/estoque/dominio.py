@@ -1,7 +1,7 @@
 """Regras de dominio do Estoque de Antiguidades (RF01, RF02, RF04, RF05)."""
 from dataclasses import dataclass, field
 from datetime import date
-from decimal import Decimal
+from decimal import Decimal, InvalidOperation
 
 STATUS_VALIDOS = {"em_estoque", "anunciado", "vendido", "indisponivel"}
 STATUS_VENDAVEIS = {"em_estoque", "anunciado"}
@@ -9,6 +9,21 @@ STATUS_VENDAVEIS = {"em_estoque", "anunciado"}
 
 class ErroDeDominio(Exception):
     """Erro de regra de negocio, exibido ao usuario como alerta."""
+
+
+def valor_monetario(valor, campo: str) -> Decimal:
+    """Converte e valida um valor monetario vindo de formulario (RNF02).
+
+    Recusa texto invalido, NaN, infinito e valores negativos, que o Decimal
+    aceitaria sem erro.
+    """
+    try:
+        numero = Decimal(str(valor).strip().replace(",", "."))
+    except InvalidOperation:
+        raise ErroDeDominio(f"Valor invalido em {campo}.") from None
+    if not numero.is_finite() or numero < 0:
+        raise ErroDeDominio(f"Valor invalido em {campo}.")
+    return numero
 
 
 @dataclass
@@ -28,6 +43,16 @@ class Peca:
             raise ErroDeDominio("Custo e preco nao podem ser negativos.")
         if self.status not in STATUS_VALIDOS:
             raise ErroDeDominio("Situacao invalida.")
+
+    def validar_venda(self) -> None:
+        """RF05: bloqueia a venda de peca vendida, indisponivel ou sem local."""
+        if self.status == "vendido":
+            raise ErroDeDominio("Esta peca ja foi vendida.")
+        if self.status not in STATUS_VENDAVEIS:
+            raise ErroDeDominio("Peca indisponivel para venda.")
+        if not self.localizacao.strip():
+            raise ErroDeDominio(
+                "Peca nao localizada, verifique antes de enviar. Venda nao registrada.")
 
 
 @dataclass
@@ -62,13 +87,12 @@ class Estoque:
         peca = self._pecas.get(codigo)
         if peca is None:
             raise ErroDeDominio("Peca nao encontrada, confira o codigo.")
-        if peca.status == "vendido":
-            raise ErroDeDominio("Esta peca ja foi vendida.")
-        if peca.status not in STATUS_VENDAVEIS:
-            raise ErroDeDominio("Peca indisponivel para venda.")
-        if not peca.localizacao.strip():
-            raise ErroDeDominio(
-                "Peca nao localizada, verifique antes de enviar. Venda nao registrada.")
-        venda = Venda(peca, Decimal(preco_venda), Decimal(taxa), Decimal(frete))
+        peca.validar_venda()
+        venda = Venda(
+            peca,
+            valor_monetario(preco_venda, "preco de venda"),
+            valor_monetario(taxa, "taxa"),
+            valor_monetario(frete, "frete"),
+        )
         peca.status = "vendido"
         return venda
