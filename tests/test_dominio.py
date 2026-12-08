@@ -5,7 +5,7 @@ from pathlib import Path
 import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
-from estoque.dominio import ErroDeDominio, Estoque, Peca  # noqa: E402
+from estoque.dominio import ErroDeDominio, Estoque, Peca, valor_monetario  # noqa: E402
 
 
 def estoque_com(**kw):
@@ -55,3 +55,20 @@ def test_busca_por_codigo_e_por_descricao():
 def test_valores_negativos_sao_recusados():
     with pytest.raises(ErroDeDominio):
         Peca("AN-1", "x", Decimal("-1"), Decimal("2"))
+
+
+@pytest.mark.parametrize("valor", ["abc", "NaN", "Infinity", "-5", ""])
+def test_valor_monetario_recusa_entradas_invalidas(valor):
+    with pytest.raises(ErroDeDominio, match="Valor invalido"):
+        valor_monetario(valor, "taxa")
+
+
+def test_valor_monetario_aceita_virgula_decimal():
+    assert valor_monetario("62,50", "taxa") == Decimal("62.50")
+
+
+def test_venda_com_valor_invalido_nao_da_baixa():
+    e = estoque_com()
+    with pytest.raises(ErroDeDominio):
+        e.registrar_venda("AN-0142", "NaN", "62", "28")
+    assert e.buscar("AN-0142")[0].status == "anunciado"
